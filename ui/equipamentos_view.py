@@ -1,3 +1,8 @@
+'''
+Esse módulo define a tela de gerenciamento de equipamentos da aplicaçãom
+utilizando o CustomTkinter e TkInter
+'''
+
 import tkinter as tk
 import tkinter.messagebox as msg
 from tkinter import ttk
@@ -8,12 +13,20 @@ from services import equipamento_service as equip_service
 
 
 class EquipamentosView(ctk.CTkFrame):
+    #Inicializa a tela, cria a interface e carrega os equipamentos cadastrados.
     def __init__(self, parent):
         super().__init__(parent, fg_color=config.CUSTOM_FRAME)
         self._equipamento_selecionado_id = None
         self._build_ui()
         self._carregar_equipamentos()
 
+    '''
+    Monta toda a interface, incluindo:
+    Tabela de equipamentos (TreeView)
+    Botões de ações (Remover, manutenção, funcionando e teste)
+    Formulário para cadastrar novos equipamentos.
+    Formulario para editar o equipamento selecionado
+    '''
     def _build_ui(self):
         ctk.CTkLabel(
             self, text="Equipamentos", text_color=config.CUSTOM_TEXT,
@@ -99,6 +112,8 @@ class EquipamentosView(ctk.CTkFrame):
             hover_color="#444", command=self._salvar_edicao,
         ).pack(pady=(8, 6))
 
+
+    #Busca os equipamentos no banco e exibe na tela.
     def _carregar_equipamentos(self):
         self.tree.delete(*self.tree.get_children())
         for eq in equip_service.listar():
@@ -106,7 +121,7 @@ class EquipamentosView(ctk.CTkFrame):
                 "", tk.END,
                 values=(eq.id, eq.numero_serie, eq.marca, eq.modelo, eq.responsavel or "-", eq.status),
             )
-
+    #PReenche os campos de edição com os dados de equipamento selecionado.
     def _ao_selecionar(self, event=None):
         selecionado = self.tree.selection()
         if not selecionado:
@@ -124,7 +139,7 @@ class EquipamentosView(ctk.CTkFrame):
         self.edit_responsavel.delete(0, tk.END)
         if valores[4] != "-":
             self.edit_responsavel.insert(0, valores[4])
-
+    #Adiciona um equipamento novo e atualiza a lista.
     def _adicionar(self):
         try:
             equip_service.cadastrar(
@@ -146,7 +161,8 @@ class EquipamentosView(ctk.CTkFrame):
         self.novo_status.set(config.STATUS_FUNCIONANDO)
         self._carregar_equipamentos()
         msg.showinfo("Equipamento", "Equipamento cadastrado com sucesso.")
-
+    
+    #Salva as alterações feitas em um equipamento.
     def _salvar_edicao(self):
         if not self._equipamento_selecionado_id:
             msg.showwarning("Equipamento", "Selecione um equipamento para editar.")
@@ -168,31 +184,34 @@ class EquipamentosView(ctk.CTkFrame):
         self._carregar_equipamentos()
         msg.showinfo("Equipamento", "Equipamento atualizado com sucesso.")
 
+    #Verifica se tem um equipamento selecionado antes de executar alguma ação
     def _exigir_selecao(self):
         if not self._equipamento_selecionado_id:
             msg.showwarning("Equipamento", "Selecione um equipamento na lista.")
             return False
         return True
-
+    #Altera o status para manutenção
     def _enviar_manutencao(self):
         if not self._exigir_selecao():
             return
         equip_service.enviar_para_manutencao(self._equipamento_selecionado_id)
         self._carregar_equipamentos()
 
+    #Altera o status para Funcionando
     def _marcar_funcionando(self):
         if not self._exigir_selecao():
             return
         equip_service.marcar_como_funcionando(self._equipamento_selecionado_id)
         self._carregar_equipamentos()
-
+    
+    #Altera o status para teste
     def _enviar_teste(self):
         if not self._exigir_selecao():
             return
         equip_service.enviar_para_teste(self._equipamento_selecionado_id)
         self._carregar_equipamentos()
 
-
+    #Solicita confirmação e remove o equipamento do sistema.
     def _remover_equipamento(self):
         if not self._exigir_selecao():
             return

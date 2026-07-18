@@ -1,3 +1,12 @@
+'''
+Esse Módulo cria a janela principal da aplicação.
+Utilizando a biblioteca CustomTkinter para construir a interface gráfica.
+'''
+
+'''
+As importações carregam o CustomTkinter, as configs do sistema (config)
+e as telas de Equipamentos e Histórico.
+'''
 import tkinter as tk
 
 try:
@@ -11,7 +20,18 @@ import config
 from ui.equipamentos_view import EquipamentosView
 from ui.historico_view import HistoricoView
 
+'''
+Classe principal da aplicação, responsável por iniciar a interface.
+'''
 class PIMApp(ctk.CTk):
+    '''
+    __init__() Configura a janela:
+    *Titulo
+    *Tamanho
+    *Tema 
+    *Cores
+    Cria o cabeçalho, o menu lateral e exibe a tela de equipamentos.
+    '''
     def __init__(self):
         super().__init__()
         self.title(config.APP_TITLE)
@@ -21,8 +41,9 @@ class PIMApp(ctk.CTk):
         ctk.set_appearance_mode("Dark")
         ctk.set_default_color_theme("dark-blue")
 
-
+        #Cria o cabeçalho da aplicação com o titulo "Controle de equipamentos"
         self._build_header()
+        #Cria o menu lateral com os botões "Equipamentos" e "Histórico"
         self._build_sidebar()
         
         self.content_frame = ctk.CTkFrame(self, fg_color=config.CUSTOM_FRAME)
@@ -57,14 +78,17 @@ class PIMApp(ctk.CTk):
             hover_color="#d32f2f", command=self.mostrar_historico,
         ).pack(pady=8, padx=8)
 
+    #Remove os elementos da área principal antes de carregar outra tela.
     def _limpar_conteudo(self):
         for child in self.content_frame.winfo_children():
             child.destroy()
 
+    #Exibe a tela de gerenciamento de equipamentos.
     def mostrar_equipamentos(self):
         self._limpar_conteudo()
         EquipamentosView(self.content_frame).pack(fill="both", expand=True)
 
+    #Exibe a tela de histórico de alterações.
     def mostrar_historico(self, equipamento_id=None):
         self._limpar_conteudo()
         HistoricoView(self.content_frame, equipamento_id=equipamento_id).pack(fill="both", expand=True)

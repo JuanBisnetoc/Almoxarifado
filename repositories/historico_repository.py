@@ -1,6 +1,8 @@
 import datetime
 
-
+'''Registra no histórico qualquer alteração feita em um equipamento
+armazenando o campo alterado, o valor antigo, o novo valor,
+e a data da alteração'''
 def registrar_alteracao_equipamento(conn, equipamento_id, campo, valor_anterior, valor_novo):
     cur = conn.cursor()
     data_alteracao = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -10,7 +12,10 @@ def registrar_alteracao_equipamento(conn, equipamento_id, campo, valor_anterior,
         (equipamento_id, campo, valor_anterior, valor_novo, data_alteracao),
     )
 
-
+'''
+Exibe o histórico de alterações de um equipamento específico,
+ordenado de mais recente para a mais antiga
+'''
 def listar_por_equipamento(conn, equipamento_id):
     cur = conn.cursor()
     cur.execute(
@@ -19,7 +24,11 @@ def listar_por_equipamento(conn, equipamento_id):
     )
     return [dict(row) for row in cur.fetchall()]
 
-
+'''
+Lista o histórico de todos os equipamentos,
+mostrando também o número
+de série, a marca e o modelo de cada equipamento.
+'''
 def listar_combinado(conn):
     """Histórico de todos os equipamentos, já com o nome do equipamento resolvido."""
     cur = conn.cursor()

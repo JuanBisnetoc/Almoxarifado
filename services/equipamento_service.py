@@ -1,3 +1,9 @@
+'''RESUMO DO MÓDULO:
+Esse módulo implementa a camnada de serviços do sistema,
+responsável por aplicar as regras de negócio antes de acessar o banco de dados.
+'''
+
+
 import datetime
 
 import config
@@ -5,15 +11,18 @@ from database.connection import conexao
 from repositories import equipamento_repository as equip_repo
 from repositories import historico_repository as hist_repo
 
-
+#Exceção lançada quando os dados do equipamento são inválidos ou ele não é encontrado.
 class EquipamentoInvalido(Exception):
     pass
 
-
+#Exceção lançada quando já existe um equipamento com o mesmo número de série.
 class NumeroSerieDuplicado(Exception):
     pass
 
-
+'''
+Valida os dados, verifica se o número de série ja existe,
+cadastra o equipamento e registra a primeira alteração no histórico.
+'''
 def cadastrar(numero_serie, marca, modelo, responsavel=None, status=config.STATUS_FUNCIONANDO):
     numero_serie = (numero_serie or "").strip()
     marca = (marca or "").strip()
@@ -40,6 +49,10 @@ def cadastrar(numero_serie, marca, modelo, responsavel=None, status=config.STATU
         return equipamento_id
 
 
+'''
+Compara os novos dados com os atuais, atualiza só os campos modificados
+ e registra cada alteração no histórico.
+'''
 def atualizar(equipamento_id, numero_serie=None, marca=None, modelo=None, responsavel=None, status=None):
     """
     Compara campo a campo com o valor atual e só grava (e registra histórico)
@@ -103,7 +116,7 @@ def atualizar(equipamento_id, numero_serie=None, marca=None, modelo=None, respon
 
         return True
 
-
+#Altera o status do equipamento e registra a mudança no histórico
 def _transicionar_status(equipamento_id, novo_status):
     with conexao() as conn:
         atual = equip_repo.buscar_por_id(conn, equipamento_id)
@@ -117,19 +130,19 @@ def _transicionar_status(equipamento_id, novo_status):
         )
         return True
 
-
+#Define o status como Manutenção
 def enviar_para_manutencao(equipamento_id):
     return _transicionar_status(equipamento_id, config.STATUS_MANUTENCAO)
 
-
+#Define o status como Funcionando
 def marcar_como_funcionando(equipamento_id):
     return _transicionar_status(equipamento_id, config.STATUS_FUNCIONANDO)
 
-
+#Define o status como Teste
 def enviar_para_teste(equipamento_id):
     return _transicionar_status(equipamento_id, config.STATUS_TESTE)
 
-
+#Remove o equipamento e todo o histórico do sistema.
 def remover(equipamento_id):
     with conexao() as conn:
         atual = equip_repo.buscar_por_id(conn, equipamento_id)
@@ -139,22 +152,22 @@ def remover(equipamento_id):
         equip_repo.remover(conn, equipamento_id)
         return True
 
-
+#Lista os equipamentos, podendo filtrar por status.
 def listar(status=None):
     with conexao() as conn:
         return equip_repo.listar(conn, status=status)
 
-
+#Busca um equipamento pelo ID
 def buscar_por_id(equipamento_id):
     with conexao() as conn:
         return equip_repo.buscar_por_id(conn, equipamento_id)
 
-
+#Exibe o histórico de um equipamento específico.
 def historico_do_equipamento(equipamento_id):
     with conexao() as conn:
         return hist_repo.listar_por_equipamento(conn, equipamento_id)
 
-
+#Exibe o histórico de todos os equipamentos.
 def historico_geral():
     with conexao() as conn:
         return hist_repo.listar_combinado(conn)
